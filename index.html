@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arjun Sankaran — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#05070C;
+  --obsidian:#0A0E17;
+  --glass:rgba(255,255,255,.045);
+  --glass-edge:rgba(255,255,255,.10);
+  --gold:#E8C476;
+  --gold-deep:#B8945A;
+  --volt:#3D6BFF;
+  --volt-soft:rgba(61,107,255,.35);
+  --ice:#F7F9FD;
+  --diamond:#86E0FF;
+  --diamond-glow:rgba(134,224,255,.35);
+  --mist:#B7BFD1;
+  --nav-h:72px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 20px)}
+body{
+  font-family:'Outfit',sans-serif;font-weight:400;
+  background:var(--void);color:var(--ice);line-height:1.7;
+  overflow-x:hidden;
+}
+::selection{background:var(--gold);color:var(--void)}
+h1,h2,h3{font-family:'Unbounded',sans-serif;color:var(--diamond);text-shadow:0 0 24px var(--diamond-glow)}
+.serif{font-family:'Instrument Serif',serif;font-style:italic}
+.mono{font-family:'JetBrains Mono',monospace}
+a{color:inherit}
+
+/* ambient canvas + cursor glow */
+#field{position:fixed;inset:0;z-index:0;pointer-events:none}
+#glow{
+  position:fixed;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(61,107,255,.10),rgba(232,196,118,.05) 40%,transparent 70%);
+  transform:translate(-50%,-50%);pointer-events:none;z-index:1;
+  transition:opacity .3s;
+}
+#progress{
+  position:fixed;top:0;left:0;height:2px;width:0;z-index:200;
+  background:linear-gradient(90deg,var(--volt),var(--gold));
+  box-shadow:0 0 12px var(--volt-soft);
+}
+
+/* ---------- NAV ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:100;
+  display:flex;align-items:center;
+  background:rgba(5,7,12,.55);
+  backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid var(--glass-edge);
+}
+.nav-inner{width:min(1240px,94%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{
+  display:flex;align-items:center;gap:12px;text-decoration:none;
+  font-family:'Unbounded';font-weight:700;font-size:.82rem;letter-spacing:.14em;
+}
+.logo-cube{width:30px;height:30px;position:relative;perspective:120px}
+.logo-cube div{
+  position:absolute;inset:0;border:1px solid var(--gold);border-radius:6px;
+  animation:logoSpin 6s linear infinite;
+}
+.logo-cube div:nth-child(2){animation-delay:-2s;border-color:var(--volt);opacity:.7}
+.logo-cube div:nth-child(3){animation-delay:-4s;border-color:rgba(237,241,249,.4);opacity:.5}
+@keyframes logoSpin{from{transform:rotateY(0) rotateX(15deg)}to{transform:rotateY(360deg) rotateX(15deg)}}
+.nav-links{display:flex;gap:2px;list-style:none;align-items:center}
+.nav-links a{
+  font-family:'JetBrains Mono';font-size:.66rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--mist);text-decoration:none;padding:8px 12px;border-radius:100px;
+  transition:color .2s,background .2s,box-shadow .2s;position:relative;
+}
+.nav-links a:hover{color:var(--ice);background:var(--glass)}
+.nav-links a.active{color:var(--void);background:var(--gold);box-shadow:0 0 20px rgba(232,196,118,.35)}
+.nav-toggle{
+  display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--glass-edge);
+  background:var(--glass);cursor:pointer;align-items:center;justify-content:center;
+}
+.nav-toggle span,{}
+.nav-toggle span{display:block;width:16px;height:1.5px;background:var(--ice);position:relative}
+.nav-toggle span::before,.nav-toggle span::after{content:'';position:absolute;left:0;width:16px;height:1.5px;background:var(--ice)}
+.nav-toggle span::before{top:-5px}.nav-toggle span::after{top:5px}
+@media(max-width:1060px){
+  .nav-toggle{display:flex}
+  .nav-links{
+    position:fixed;top:var(--nav-h);left:0;right:0;flex-direction:column;align-items:stretch;
+    background:rgba(5,7,12,.96);backdrop-filter:blur(24px);
+    border-bottom:1px solid var(--glass-edge);padding:12px 4%;display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:14px;font-size:.78rem;border-radius:12px}
+}
+
+/* ---------- LAYOUT ---------- */
+.wrap{width:min(1240px,94%);margin:0 auto;position:relative;z-index:2}
+section{padding:110px 0 30px;position:relative}
+.eyebrow{
+  font-family:'JetBrains Mono';font-size:.66rem;font-weight:500;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px;margin-bottom:16px;
+}
+.eyebrow::after{content:'';height:1px;width:70px;background:linear-gradient(90deg,var(--gold),transparent)}
+h2{font-size:clamp(1.6rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.01em;margin-bottom:8px;line-height:1.15}
+h2 .serif{color:var(--gold);font-weight:400;font-size:1.08em}
+.section-sub{color:var(--mist);max-width:44em;margin-bottom:44px;font-size:1.02rem}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:calc(var(--nav-h) + 40px) 0 60px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;width:100%}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'JetBrains Mono';font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mist);
+  border:1px solid var(--glass-edge);background:var(--glass);border-radius:100px;padding:9px 18px;margin-bottom:28px;
+}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{
+  font-size:clamp(2.2rem,5.6vw,4.4rem);font-weight:900;line-height:1.04;letter-spacing:-.02em;margin-bottom:26px;
+}
+h1 .serif{
+  display:block;font-weight:400;letter-spacing:0;
+  background:linear-gradient(100deg,var(--gold) 20%,#fff 50%,var(--volt) 85%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  background-size:200% 100%;animation:sheen 7s ease infinite;
+}
+@keyframes sheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.hero-sub{color:var(--mist);font-size:1.08rem;max-width:33em;margin-bottom:36px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:52px}
+.btn{
+  font-family:'JetBrains Mono';font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  text-decoration:none;padding:16px 30px;border-radius:100px;position:relative;overflow:hidden;
+  transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s;display:inline-block;
+}
+.btn-gold{background:linear-gradient(120deg,var(--gold),var(--gold-deep));color:var(--void);box-shadow:0 8px 30px rgba(232,196,118,.25)}
+.btn-gold:hover{box-shadow:0 12px 44px rgba(232,196,118,.45)}
+.btn-line{border:1px solid var(--glass-edge);color:var(--ice);background:var(--glass);backdrop-filter:blur(8px)}
+.btn-line:hover{border-color:var(--volt);box-shadow:0 0 26px var(--volt-soft)}
+.hero-metrics{display:flex;gap:0;border:1px solid var(--glass-edge);border-radius:20px;background:var(--glass);backdrop-filter:blur(12px);overflow:hidden;max-width:560px}
+.hm{flex:1;padding:20px 22px;border-right:1px solid var(--glass-edge)}
+.hm:last-child{border-right:none}
+.hm .n{font-family:'Unbounded';font-weight:700;font-size:1.55rem;color:var(--diamond);text-shadow:0 0 18px var(--diamond-glow);display:block;line-height:1.1}
+.hm .n em{font-style:normal;color:var(--gold)}
+.hm .l{font-family:'JetBrains Mono';font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+
+/* --- THE CUBE --- */
+.cube-stage{
+  perspective:1100px;display:flex;align-items:center;justify-content:center;
+  min-height:420px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.cube-stage:active{cursor:grabbing}
+.cube{
+  position:relative;width:240px;height:240px;transform-style:preserve-3d;
+  will-change:transform;
+}
+.face{
+  position:absolute;inset:0;border:1px solid rgba(232,196,118,.5);border-radius:18px;
+  background:
+    linear-gradient(135deg,rgba(61,107,255,.14),rgba(5,7,12,.6) 55%,rgba(232,196,118,.10)),
+    repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.05) 39px 40px);
+  backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 46px rgba(61,107,255,.10);
+}
+.face .glyph{font-family:'Unbounded';font-weight:900;font-size:.72rem;letter-spacing:.26em;color:var(--diamond);text-shadow:0 0 14px var(--diamond-glow);text-transform:uppercase;text-align:center;line-height:2}
+.face .glyph b{display:block;font-size:1.5rem;letter-spacing:.05em;color:var(--gold)}
+.f-front{transform:translateZ(120px)}
+.f-back{transform:rotateY(180deg) translateZ(120px)}
+.f-right{transform:rotateY(90deg) translateZ(120px)}
+.f-left{transform:rotateY(-90deg) translateZ(120px)}
+.f-top{transform:rotateX(90deg) translateZ(120px)}
+.f-bottom{transform:rotateX(-90deg) translateZ(120px)}
+.cube-shadow{
+  position:absolute;bottom:6%;left:50%;width:240px;height:34px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(61,107,255,.28),transparent 70%);
+  transform:translateX(-50%);filter:blur(8px);
+}
+.cube-hint{
+  position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+  font-family:'JetBrains Mono';font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--mist);white-space:nowrap;
+}
+@media(max-width:920px){
+  .hero-grid{grid-template-columns:1fr}
+  .cube-stage{min-height:340px}
+  .cube{width:190px;height:190px}
+  .f-front{transform:translateZ(95px)}.f-back{transform:rotateY(180deg) translateZ(95px)}
+  .f-right{transform:rotateY(90deg) translateZ(95px)}.f-left{transform:rotateY(-90deg) translateZ(95px)}
+  .f-top{transform:rotateX(90deg) translateZ(95px)}.f-bottom{transform:rotateX(-90deg) translateZ(95px)}
+}
+
+/* ---------- TICKER ---------- */
+.ticker{
+  border-top:1px solid var(--glass-edge);border-bottom:1px solid var(--glass-edge);
+  overflow:hidden;background:rgba(255,255,255,.02);position:relative;z-index:2;
+}
+.ticker-track{display:flex;gap:0;width:max-content;animation:scroll 40s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.tk{
+  font-family:'JetBrains Mono';font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--mist);padding:16px 34px;white-space:nowrap;display:flex;align-items:center;gap:34px;
+}
+.tk::after{content:'◆';color:var(--gold);font-size:.55rem}
+
+/* ---------- GLASS CARDS + TILT ---------- */
+.card{
+  background:var(--glass);border:1px solid var(--glass-edge);border-radius:22px;
+  padding:32px 30px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  position:relative;overflow:hidden;transform-style:preserve-3d;
+  transition:border-color .3s,box-shadow .3s;
+}
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .3s;
+  background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(232,196,118,.10),transparent 45%);
+  pointer-events:none;
+}
+.card:hover{border-color:rgba(232,196,118,.4);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(61,107,255,.08)}
+.card:hover::before{opacity:1}
+.card h3{font-size:1rem;font-weight:700;letter-spacing:.01em;margin-bottom:8px;line-height:1.4}
+.meta{
+  font-family:'JetBrains Mono';font-size:.6rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--volt);display:block;margin-bottom:14px;
+}
+.meta.g{color:var(--gold)}
+.card p,.card li{font-size:.96rem;color:#D3D9E6;font-weight:400}
+.card ul{padding-left:18px}
+.card li{margin:7px 0}
+.card li::marker{color:var(--gold)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:940px){.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.chips{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font-family:'JetBrains Mono';font-size:.58rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--glass-edge);border-radius:100px;padding:6px 13px;color:var(--mist);background:rgba(255,255,255,.02);
+}
+.chip.gold{border-color:rgba(232,196,118,.55);color:var(--gold)}
+.chip.volt{border-color:rgba(61,107,255,.6);color:#8FA9FF}
+
+/* stats */
+.stat-band{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:10px}
+@media(max-width:840px){.stat-band{grid-template-columns:1fr 1fr}}
+.stat{
+  text-align:center;padding:34px 16px;border:1px solid var(--glass-edge);border-radius:22px;
+  background:var(--glass);backdrop-filter:blur(12px);transition:border-color .3s,transform .3s;
+}
+.stat:hover{border-color:rgba(232,196,118,.45);transform:translateY(-4px)}
+.stat .n{font-family:'Unbounded';font-weight:900;font-size:2.3rem;line-height:1;display:block;color:var(--diamond);text-shadow:0 0 22px var(--diamond-glow)}
+.stat .n .u{color:var(--gold);font-size:1.3rem}
+.stat .l{font-family:'JetBrains Mono';font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mist);margin-top:10px;display:block}
+
+/* timeline */
+.timeline{position:relative;display:grid;gap:14px}
+.t-item{
+  position:relative;padding:26px 28px 24px 58px;border:1px solid var(--glass-edge);border-radius:20px;
+  background:var(--glass);backdrop-filter:blur(12px);transition:border-color .3s,transform .3s;
+}
+.t-item:hover{border-color:rgba(61,107,255,.5);transform:translateX(6px)}
+.t-item::before{
+  content:'';position:absolute;left:26px;top:32px;width:10px;height:10px;border-radius:3px;
+  background:var(--volt);box-shadow:0 0 14px var(--volt-soft);transform:rotate(45deg);
+}
+.t-item.gold::before{background:var(--gold);box-shadow:0 0 14px rgba(232,196,118,.5)}
+.t-item h3{font-size:.98rem;font-weight:700;margin-bottom:6px}
+.t-item .meta{margin-bottom:8px}
+.t-item p{font-size:.95rem;color:#D3D9E6;max-width:70em}
+
+/* awards */
+.award-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.award{
+  display:flex;gap:14px;align-items:flex-start;padding:20px;border:1px solid var(--glass-edge);
+  border-radius:18px;background:var(--glass);backdrop-filter:blur(10px);
+  transition:border-color .3s,transform .3s,box-shadow .3s;
+}
+.award:hover{border-color:rgba(232,196,118,.5);transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.award{cursor:pointer}
+.award:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- AWARD LIGHTBOX ---------- */
+.lightbox{
+  position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;
+  background:rgba(5,7,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:6%;
+}
+.lightbox.open{display:flex;animation:lbIn .3s ease}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lb-panel{
+  width:min(640px,100%);border:1px solid rgba(232,196,118,.4);border-radius:26px;
+  background:linear-gradient(160deg,rgba(61,107,255,.10),rgba(10,14,23,.9) 55%,rgba(232,196,118,.08));
+  padding:26px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 60px rgba(61,107,255,.12);
+  animation:lbPop .35s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes lbPop{from{transform:translateY(26px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.lb-close{
+  position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--glass-edge);background:var(--glass);color:var(--ice);
+  font-size:1rem;cursor:pointer;transition:border-color .2s,box-shadow .2s;
+}
+.lb-close:hover{border-color:var(--gold);box-shadow:0 0 18px rgba(232,196,118,.3)}
+.lb-detail{
+  border:1px solid rgba(232,196,118,.35);border-radius:16px;
+  background:rgba(255,255,255,.03);padding:24px 26px;
+  font-size:.98rem;color:#D9DEEA;line-height:1.8;
+}
+.lb-detail b{color:var(--gold);font-weight:600}
+.lb-title{font-family:'Unbounded';font-weight:700;font-size:.92rem;margin-top:18px;line-height:1.5;color:var(--diamond);text-shadow:0 0 16px var(--diamond-glow)}
+.medal{
+  flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-family:'Unbounded';font-weight:700;font-size:.68rem;color:var(--void);
+}
+.m-gold{background:linear-gradient(135deg,#F5DCA0,var(--gold-deep));box-shadow:0 0 18px rgba(232,196,118,.3)}
+.m-silver{background:linear-gradient(135deg,#E8ECF4,#9AA3B5)}
+.m-bronze{background:linear-gradient(135deg,#E2B183,#A2673C)}
+.m-volt{background:linear-gradient(135deg,#7C9BFF,var(--volt));color:#fff;box-shadow:0 0 18px var(--volt-soft)}
+.award{flex-direction:column;gap:12px}
+.award .aw-top{display:flex;gap:14px;align-items:flex-start}
+.award h4{font-family:'Outfit';font-weight:600;font-size:.92rem;line-height:1.4;color:var(--diamond)}
+.award span{font-family:'JetBrains Mono';font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist)}
+.aw-hl{font-size:.85rem;color:#D3D9E6;line-height:1.55}
+.aw-more{
+  font-family:'JetBrains Mono';font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);margin-top:2px;
+}
+
+/* footer */
+footer{margin-top:110px;border-top:1px solid var(--glass-edge);background:linear-gradient(180deg,transparent,rgba(61,107,255,.05));padding:90px 0 50px;position:relative;z-index:2}
+.contact-line{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 50px}
+.contact-chip{
+  font-family:'JetBrains Mono';font-size:.74rem;letter-spacing:.08em;text-decoration:none;color:var(--ice);
+  border:1px solid var(--glass-edge);border-radius:100px;padding:16px 26px;background:var(--glass);backdrop-filter:blur(10px);
+  transition:border-color .25s,box-shadow .25s,transform .25s;
+}
+.contact-chip:hover{border-color:var(--gold);box-shadow:0 0 30px rgba(232,196,118,.25);transform:translateY(-3px)}
+.foot-note{font-family:'JetBrains Mono';font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mist)}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="field"></canvas>
+<div id="glow"></div>
+<div id="progress"></div>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#top">
+      <span class="logo-cube"><div></div><div></div><div></div></span>
+      ARJUN&nbsp;SANKARAN
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')"><span></span></button>
+    <ul class="nav-links" id="navlinks">
+      <li><a href="#education">Education</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#leadership">Leadership</a></li>
+      <li><a href="#service">Service</a></li>
+      <li><a href="#athletics">Athletics</a></li>
+      <li><a href="#awards">Awards</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-tag"><span class="dot"></span>The Wheatley School · Class of 2027</div>
+      <h1>One student.<span class="serif">Many boards.</span></h1>
+      <p class="hero-sub">Whiteboards full of game theory. Chess boards taught to 30 kids. Boardrooms where I pitched new curriculum. Backboards on varsity night. Different arenas — same drive to compete, build, and give back.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold magnetic" href="#research">Explore the research</a>
+        <a class="btn btn-line magnetic" href="#contact">Get in touch</a>
+      </div>
+      <div class="hero-metrics">
+        <div class="hm"><span class="n" data-count="3.9" data-dec="1">0</span><span class="l">Unweighted GPA</span></div>
+        <div class="hm"><span class="n"><span data-count="422">0</span><em>+</em></span><span class="l">Research Hours</span></div>
+        <div class="hm"><span class="n"><span data-count="15">0</span><em>+</em></span><span class="l">Awards</span></div>
+      </div>
+    </div>
+    <div class="cube-stage" id="stage">
+      <div class="cube" id="cube">
+        <div class="face f-front"><div class="glyph">Research<b>422h</b></div></div>
+        <div class="face f-back"><div class="glyph">Game Theory<b>NASH</b></div></div>
+        <div class="face f-right"><div class="glyph">Chess Camp<b>5→30</b></div></div>
+        <div class="face f-left"><div class="glyph">Polyominoes<b>Σ</b></div></div>
+        <div class="face f-top"><div class="glyph">Oxford<b>TOP 9%</b></div></div>
+        <div class="face f-bottom"><div class="glyph">Class of<b>2027</b></div></div>
+      </div>
+      <div class="cube-shadow"></div>
+      <div class="cube-hint">◆ Drag to rotate ◆</div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickertrack">
+    <span class="tk">Gold Medal · LI Math Fair</span>
+    <span class="tk">Top 3.5% · JYEM International</span>
+    <span class="tk">Highest Distinction · John Locke Institute</span>
+    <span class="tk">2nd Place · NYSSEF Andromeda</span>
+    <span class="tk">National Qualifier · Quiz Bowl</span>
+    <span class="tk">State Qualifier · DECA</span>
+    <span class="tk">Unified Champion School · 1 of 9</span>
+    <span class="tk">LI Young Scholar of Mathematics</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ============ EDUCATION ============ -->
+<section id="education" class="reveal">
+  <div class="eyebrow">01 / Education</div>
+  <h2>The Wheatley School <span class="serif">— quantitative track</span></h2>
+  <p class="section-sub">Old Westbury, NY · Class of 2027. An AP-dense schedule run in parallel with two multi-year independent research programs.</p>
+  <div class="stat-band">
+    <div class="stat"><span class="n" data-count="3.9" data-dec="1">0</span><span class="l">Unweighted GPA</span></div>
+    <div class="stat"><span class="n"><span data-count="7">0</span><span class="u">+</span></span><span class="l">AP Courses</span></div>
+    <div class="stat"><span class="n" data-count="6">0</span><span class="l">Clubs & Programs Led</span></div>
+    <div class="stat"><span class="n"><span data-count="700">0</span><span class="u">+</span></span><span class="l">Internship & Research Hrs</span></div>
+  </div>
+  <div class="card tilt" style="margin-top:24px">
+    <span class="meta g">AP Coursework — 8 Courses</span>
+    <div class="chips" style="margin-top:4px">
+      <span class="chip gold">AP Calculus BC</span>
+      <span class="chip gold">AP Statistics</span>
+      <span class="chip gold">AP Physics C: Mechanics</span>
+      <span class="chip volt">AP Research</span>
+      <span class="chip volt">AP US History</span>
+      <span class="chip volt">AP English Language</span>
+      <span class="chip">AP Seminar — Completed</span>
+      <span class="chip">AP World History — Completed</span>
+      <span class="chip">Italian</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESEARCH ============ -->
+<section id="research" class="reveal">
+  <div class="eyebrow">02 / Research</div>
+  <h2>Independent <span class="serif">mathematical research</span></h2>
+  <p class="section-sub">Two original research programs, 422 hours, from pure combinatorics to a pricing model running in a live market.</p>
+  <div class="grid-2">
+    <div class="card tilt">
+      <span class="meta g">2025–2026 · Grade 11 · 250 hrs</span>
+      <h3>Game Theory & Subscription Pricing Models</h3>
+      <ul>
+        <li>Applied Nash equilibrium extensions to digital service pricing.</li>
+        <li>Modeled freemium bundling strategies and switching costs in competitive marketplaces.</li>
+        <li>Deployed the model in a live market via the Our Village internship.</li>
+      </ul>
+      <div class="chips"><span class="chip gold">Nash Equilibria</span><span class="chip volt">Freemium Models</span><span class="chip">Applied Economics</span></div>
+    </div>
+    <div class="card tilt">
+      <span class="meta g">2024–2025 · Grade 10 · 172 hrs</span>
+      <h3>Polyomino Enumeration & Tiling Patterns</h3>
+      <ul>
+        <li>Original combinatorial research on polyomino counting and plane tilings.</li>
+        <li>Gold Medal — Long Island Math Fair.</li>
+        <li>2nd Place, Mathematics Division — NYS Science & Engineering Fair (Andromeda).</li>
+      </ul>
+      <div class="chips"><span class="chip gold">Gold Medal</span><span class="chip volt">Combinatorics</span><span class="chip">Tiling Theory</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROGRAMS ============ -->
+<section id="programs" class="reveal">
+  <div class="eyebrow">03 / Academic Enrichment</div>
+  <h2>Selective <span class="serif">programs</span></h2>
+  <p class="section-sub">Admission-based programs spanning pure mathematics, research methodology, and PPE at Oxford.</p>
+  <div class="grid-3">
+    <div class="card tilt">
+      <span class="meta">2023–2024 · Grades 9–10 · 3.5 hrs/wk · 140 hrs · ~6% Acceptance</span>
+      <h3>Institute for Creative Problem Solving (ICPS)</h3>
+      <p>Admitted to elite free mathematics program; weekly seminars on abstract math topics with peers. Named Long Island Young Scholar of Mathematics.</p>
+    </div>
+    <div class="card tilt">
+      <span class="meta">Summer 2025 · Grade 10 · 2 Weeks · Oxford · ~20% Acceptance</span>
+      <h3>John Locke Institute Summer School</h3>
+      <p>Merit-based scholarship. Intensive philosophy, politics & economics seminars. Highest Distinction — top 9%, youngest recipient.</p>
+    </div>
+    <div class="card tilt">
+      <span class="meta">2024–2025 · Grade 10 · 3 hrs/wk · 60 hrs</span>
+      <h3>MERIT Institute — Math Research & Technology</h3>
+      <p>Research-based curriculum; awarded Outstanding Student in Mathematics Research & Technology.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEADERSHIP ============ -->
+<section id="leadership" class="reveal">
+  <div class="eyebrow">04 / Leadership & Experience</div>
+  <h2>Internships & <span class="serif">leadership</span></h2>
+  <p class="section-sub">From pitching new curriculum to district administrators to deploying pricing models as a paid intern.</p>
+  <div class="timeline">
+    <div class="t-item gold">
+      <span class="meta g">Summer 2026 · 240 hrs</span>
+      <h3>Intern — AdvoFi & Alvric Technology</h3>
+      <p>Dual internships spanning business-practice research and applied computer science techniques.</p>
+    </div>
+    <div class="t-item gold">
+      <span class="meta g">Summer 2025 · 240 hrs · Paid</span>
+      <h3>Research & Business Intern — Our Village</h3>
+      <p>Developed and implemented a game theory–based subscription pricing model in a live market — the applied arm of my Grade 11 research.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2025–2026 · 50+ hrs/yr</span>
+      <h3>President & Program Coordinator — East Williston District Peer Tutoring</h3>
+      <p>Directed the district-wide tutoring system: tutor recruitment, training, and student–tutor matching. Expanded access to academic support and strengthened a collaborative learning culture.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2024–2025 · Grades 10–11</span>
+      <h3>Student Representative & Leader — AP Business & Personal Finance Integration</h3>
+      <p>Brought to fruition and pitched the integration of AP Business and Personal Finance into The Wheatley School curriculum. Conducted surveys, talked to students, and weighed options — leading to successful integration into the school's business programs.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2025–2026 · President · Grades 9–11 · 90 hrs/yr</span>
+      <h3>President — Model United Nations</h3>
+      <p>Organized training sessions, selected delegates, and led teams at international conferences.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2023–Present · President & Competitor · 100 hrs/yr</span>
+      <h3>President & Competitor — Brainstormers (Quiz Bowl)</h3>
+      <p>Directed budgeting and strategic planning; achieved 3rd place regionally and national qualification as the team's youngest member.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2025–2026 · President · Grades 9–11 · 70 hrs/yr</span>
+      <h3>President — Italian Club</h3>
+      <p>Managed finances and coordinated cultural and language immersion activities.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2025–Present · 3 hrs/wk</span>
+      <h3>Ambassador — Junior Economic Club of New York City</h3>
+      <p>Audited and advised board initiatives focused on applied economics and policy.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2023–2024 · Grades 8–9 · 70 hrs/yr</span>
+      <h3>Executive Officer — Student Government</h3>
+      <p>Shaped school policy and led student-driven initiatives.</p>
+    </div>
+    <div class="t-item">
+      <span class="meta">2024–Present & 2025–Present</span>
+      <h3>Member — National Honor Society · Italian Honor Society</h3>
+      <p>Inducted into the Wheatley chapters of the National Honor Society (2024) and the Italian Honor Society (2025).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICE ============ -->
+<section id="service" class="reveal">
+  <div class="eyebrow">05 / Community & Service</div>
+  <h2>Giving the game <span class="serif">back</span></h2>
+  <p class="section-sub">Free chess education for underserved youth, unified athletics, and weekly peer tutoring.</p>
+  <div class="grid-2">
+    <div class="card tilt">
+      <span class="meta g">Founder & Director · Summers 2024–Present · Grades 9–11 · 60 hrs</span>
+      <h3>Yes We Can Community Center Chess Camp</h3>
+      <ul>
+        <li>Launched a free chess camp for underserved youth; grew enrollment 5 → 30.</li>
+        <li>Supervise three counselors — delegating and reviewing to optimize learning outcomes.</li>
+        <li>Partnered with Chess.com & ChessKid for free student memberships.</li>
+      </ul>
+      <div class="chips"><span class="chip gold">6× Growth</span><span class="chip volt">3 Counselors</span><span class="chip">Chess.com Partner</span></div>
+    </div>
+    <div style="display:grid;gap:24px">
+      <div class="card tilt">
+        <span class="meta">Student Manager · 2024–2025 · 100 hrs</span>
+        <h3>Varsity Unified Basketball</h3>
+        <p>Supported athletes with special needs and promoted team unity — earning a National Banner Unified Champion School honor, one of just 9 schools recognized.</p>
+      </div>
+      <div class="card tilt">
+        <span class="meta">2024–Present · 15 hrs</span>
+        <h3>Superintendent's Student Advisory Council</h3>
+        <p>Collaborated with district administration on policy and student experience improvements.</p>
+      </div>
+      <div class="card tilt">
+        <span class="meta">2024–Present · 1 hr/wk</span>
+        <h3>Peer Tutor — Wheatley Peer Tutoring & UPchieve</h3>
+        <p>Provided individualized math, science, and Italian support to peers, both in school and through the UPchieve online platform.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ATHLETICS ============ -->
+<section id="athletics" class="reveal">
+  <div class="eyebrow">06 / Athletics</div>
+  <h2>Basketball <span class="serif">— 348 hours on the court</span></h2>
+  <p class="section-sub">Two years captaining JV, then the jump to varsity.</p>
+  <div class="grid-2">
+    <div class="card tilt">
+      <span class="meta g">Grade 11 · 174 hrs</span>
+      <h3>Varsity Player</h3>
+      <p>Made the varsity roster junior year after two seasons building fundamentals — and teammates — at the JV level.</p>
+    </div>
+    <div class="card tilt">
+      <span class="meta">Grades 9–10 · 174 hrs</span>
+      <h3>Junior Varsity Captain</h3>
+      <p>Two-year captain: ran warmups, set the tone in practice, and learned that leading teammates is a different skill than leading clubs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AWARDS ============ -->
+<section id="awards" class="reveal">
+  <div class="eyebrow">07 / Awards & Recognition</div>
+  <h2>The medal <span class="serif">wall</span></h2>
+  <p class="section-sub">Sixteen honors across mathematics, research, business, language, and quiz competition — newest first. Click any award for the full story.</p>
+  <div class="award-wall">
+    <div class="award" data-title="Silver Medal, Long Island Math Fair — 2026" data-detail="Presented a second year of original mathematical research before a judging panel at the Long Island Math Fair, earning the <b>Silver Medal</b> — a back-to-back medal finish after taking Gold in 2025. The fair draws the strongest student mathematicians across Long Island, and medaling in consecutive years reflects sustained, multi-year research depth rather than a one-off result.">
+      <div class="aw-top"><div class="medal m-silver">2</div><div><h4>Silver Medal, Long Island Math Fair</h4><span>2026</span></div></div>
+      <p class="aw-hl">Back-to-back medal years at Long Island's top student math research fair.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="4th Place HM, LISEF — 2026" data-detail="Earned <b>4th Place Honorable Mention</b> in the Math, Physics & Astronomy division of the Long Island Science & Engineering Fair's ISEF-affiliated division — the region's most competitive research fair, feeding directly into the International Science and Engineering Fair pipeline. Competed against advanced physics and astronomy projects with pure mathematics research.">
+      <div class="aw-top"><div class="medal m-volt">4</div><div><h4>4th Place HM, LISEF — Math, Physics & Astronomy</h4><span>2026 · ISEF Division</span></div></div>
+      <p class="aw-hl">Placed in the ISEF-affiliate division of Long Island's most competitive research fair.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Honorable Mention, National Italian Exam — 2026" data-detail="Recognized with an <b>Honorable Mention</b> on the National Italian Exam, a nationwide standardized assessment of Italian language proficiency — the second consecutive year earning national recognition in Italian, following the 2025 Bronze Medal. Pairs with leadership as Italian Club President and Italian Honor Society membership.">
+      <div class="aw-top"><div class="medal m-volt">HM</div><div><h4>Honorable Mention, National Italian Exam</h4><span>2026</span></div></div>
+      <p class="aw-hl">Second straight year of national recognition for Italian proficiency.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="6th Place DECA Regionals — 2025" data-detail="Took <b>6th place at DECA Regionals</b> in the Entrepreneurship (ENT) event and qualified for the New York State competition — a second consecutive year qualifying for states, this time in a new event category. DECA events combine a written business exam with live role-play judged by industry professionals.">
+      <div class="aw-top"><div class="medal m-volt">6</div><div><h4>6th Place DECA Regionals, State Qualifier (ENT)</h4><span>2025</span></div></div>
+      <p class="aw-hl">Second consecutive state qualification, in a new business event category.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Finalist, JYEM International Research Paper Competition — 2025" data-detail="Named a <b>Finalist — Top 50 of roughly 1,400 international submissions (top 3.5%)</b> — in the JYEM International Research Paper Competition for original research applying game theory to subscription pricing models. One of the few honors on this wall judged against a global field rather than a regional one.">
+      <div class="aw-top"><div class="medal m-volt">T50</div><div><h4>Finalist, JYEM International Research Paper Competition</h4><span>2025 · Top 50 of ~1,400</span></div></div>
+      <p class="aw-hl">Top 3.5% of an international field for game theory pricing research.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="2nd Place, NYSSEF Andromeda — 2025" data-detail="Won <b>2nd Place in the Mathematics Division</b> of the New York State Science & Engineering Fair (Andromeda Division) for original combinatorial research on polyomino enumeration and tiling patterns — a state-level placement for research conducted independently over 172 hours in Grade 10.">
+      <div class="aw-top"><div class="medal m-silver">2</div><div><h4>2nd Place Math Division, NYSSEF Andromeda</h4><span>2025</span></div></div>
+      <p class="aw-hl">State-level placement for independent polyomino research.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Gold Medal, Long Island Math Fair — 2025" data-detail="Earned the <b>Gold Medal</b> at the Long Island Math Fair for original research on polyomino enumeration and tiling patterns — 172 hours of independent combinatorics work presented and defended before a panel of judges. The first major external validation of a two-year research arc that later expanded into game theory.">
+      <div class="aw-top"><div class="medal m-gold">1</div><div><h4>Gold Medal, Long Island Math Fair</h4><span>2025 · Polyomino Research</span></div></div>
+      <p class="aw-hl">Top honors for 172 hours of original combinatorics research.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Outstanding Student, MERIT Institute — 2025" data-detail="Awarded <b>Outstanding Student in Mathematics Research & Technology</b> upon completing the MERIT Institute's research-based curriculum — recognition as the top performer of the cohort across a 60-hour program in research methodology and applied mathematics.">
+      <div class="aw-top"><div class="medal m-gold">★</div><div><h4>Outstanding Student, MERIT Institute</h4><span>2025 · Math Research & Technology</span></div></div>
+      <p class="aw-hl">Top of cohort in a research methodology program.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Highest Distinction, John Locke Institute — 2025" data-detail="Earned <b>Highest Distinction — top 9% of participants — as the youngest recipient</b> at the John Locke Institute Summer School in Oxford, attended on a merit-based scholarship (~20% acceptance). Two weeks of intensive seminars in philosophy, politics, and economics alongside older students from around the world.">
+      <div class="aw-top"><div class="medal m-gold">9%</div><div><h4>Highest Distinction, John Locke Institute</h4><span>2025 · Youngest Recipient</span></div></div>
+      <p class="aw-hl">Youngest-ever recipient of the program's top honor, at Oxford.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Honorable Mention, WAMUNC — 2025" data-detail="Received an <b>Honorable Mention as an Ad-Hoc committee delegate</b> at WAMUNC, one of the country's premier collegiate-run Model UN conferences. Ad-Hoc is the conference's most demanding format — the topic is sealed until the committee begins, rewarding pure improvisation, crisis response, and negotiation under pressure.">
+      <div class="aw-top"><div class="medal m-volt">HM</div><div><h4>Honorable Mention, WAMUNC Ad-Hoc Delegate</h4><span>2025</span></div></div>
+      <p class="aw-hl">Recognized in Model UN's most demanding, sealed-topic format.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Bronze Medal, National Italian Exam — 2025" data-detail="Earned the <b>Bronze Medal</b> on the National Italian Exam, placing among the top scorers nationwide on a standardized assessment of Italian reading, listening, and grammar — the first of two consecutive years of national recognition in the language.">
+      <div class="aw-top"><div class="medal m-bronze">3</div><div><h4>Bronze Medal, National Italian Exam</h4><span>2025</span></div></div>
+      <p class="aw-hl">Top national scores in Italian language proficiency.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="2nd Place, AATI National Italian Poetry Contest — 2024" data-detail="Won <b>2nd Place nationally</b> in the American Association of Teachers of Italian's National Poetry Contest — a creative honor requiring original composition and recitation in Italian, judged at the national level. Proof the skill set runs beyond STEM into language and creative writing.">
+      <div class="aw-top"><div class="medal m-silver">2</div><div><h4>2nd Place, AATI National Italian Poetry Contest</h4><span>2024</span></div></div>
+      <p class="aw-hl">National runner-up for original poetry composed in Italian.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="3rd Place DECA Regionals — 2024" data-detail="Took <b>3rd place at DECA Regionals</b> in Principles of Business Management (PBM) and qualified for the New York State competition — a first-year DECA result combining a business fundamentals exam with a live judged role-play scenario.">
+      <div class="aw-top"><div class="medal m-bronze">3</div><div><h4>3rd Place DECA Regionals, State Qualifier (PBM)</h4><span>2024</span></div></div>
+      <p class="aw-hl">Podium finish and state qualification in first year of DECA.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Long Island Young Scholar of Mathematics — 2024" data-detail="Named a <b>Long Island Young Scholar of Mathematics</b> by the Institute for Creative Problem Solving for the Talented and Gifted (ICPS) — a title reserved for students admitted to the program, which accepts roughly <b>6% of applicants</b>. Completed 140 hours of weekly seminars in abstract mathematics beginning in 8th grade.">
+      <div class="aw-top"><div class="medal m-gold">★</div><div><h4>Long Island Young Scholar of Mathematics</h4><span>2024 · ICPS</span></div></div>
+      <p class="aw-hl">Admitted to an elite math program with ~6% acceptance.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="3rd Place Regional Quiz Bowl — 2023" data-detail="Helped the Brainstormers take <b>3rd place regionally and qualify for nationals as the youngest member of the team</b> — then went on to become the club's president, directing its budgeting and competition strategy in the seasons that followed.">
+      <div class="aw-top"><div class="medal m-bronze">3</div><div><h4>3rd Place Regional Quiz Bowl, National Qualifier</h4><span>2023 · Youngest Member</span></div></div>
+      <p class="aw-hl">National qualification as the team's youngest member.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+    <div class="award" data-title="Certified Open Water Scuba Diver — 2022" data-detail="Earned <b>SDI Open Water Scuba Diver certification</b> — a full course of academic study, confined-water training, and open-water dives completed at a young age. The odd one out on this wall, and a reminder that not every pursuit needs a scoreboard.">
+      <div class="aw-top"><div class="medal m-volt">◈</div><div><h4>Certified Open Water Scuba Diver, SDI</h4><span>2022</span></div></div>
+      <p class="aw-hl">Fully certified open-water diver — the wall's wildcard.</p>
+      <span class="aw-more">Click for details →</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ CONTACT ============ -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="eyebrow">08 / Contact</div>
+    <h2>Let's <span class="serif">talk.</span></h2>
+    <p class="section-sub" style="margin-bottom:0">Research collaboration, internship opportunities, or a game of chess — I'm reachable at either of these.</p>
+    <div class="contact-line">
+      <a class="contact-chip" href="mailto:sankaran.arjun@gmail.com">✉ &nbsp;sankaran.arjun@gmail.com</a>
+      <a class="contact-chip" href="tel:+15163301780">✆ &nbsp;(516) 330-1780</a>
+    </div>
+    <p class="foot-note">© 2026 Arjun Sankaran · The Wheatley School · Built in the void, lit in gold</p>
+  </div>
+</footer>
+
+<!-- ============ AWARD LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Award photo">
+  <div class="lb-panel">
+    <button class="lb-close" id="lbclose" aria-label="Close">✕</button>
+    <div class="lb-title" id="lbtitle" style="margin:4px 40px 18px 0;margin-top:4px"></div>
+    <div class="lb-detail" id="lbdetail"></div>
+  </div>
+</div>
+
+<script>
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- ambient particle field ---- */
+const cv = document.getElementById('field'), cx = cv.getContext('2d');
+let W, H, pts = [], mouse = {x:-9999, y:-9999};
+function sizeField(){
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  const n = Math.min(90, Math.floor(W * H / 22000));
+  pts = Array.from({length:n}, () => ({
+    x: Math.random()*W, y: Math.random()*H,
+    vx: (Math.random()-.5)*.25, vy: (Math.random()-.5)*.25,
+    r: Math.random()*1.4 + .4, g: Math.random() > .8
+  }));
+}
+sizeField(); addEventListener('resize', sizeField);
+function drawField(){
+  cx.clearRect(0,0,W,H);
+  for (const p of pts){
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    const d = Math.hypot(p.x-mouse.x, p.y-mouse.y);
+    const near = d < 160;
+    cx.beginPath();
+    cx.arc(p.x, p.y, near ? p.r*1.9 : p.r, 0, 7);
+    cx.fillStyle = p.g
+      ? `rgba(232,196,118,${near ? .8 : .35})`
+      : `rgba(61,107,255,${near ? .7 : .22})`;
+    cx.fill();
+  }
+  // constellation lines near cursor
+  for (let i = 0; i < pts.length; i++){
+    const a = pts[i];
+    if (Math.hypot(a.x-mouse.x, a.y-mouse.y) > 170) continue;
+    for (let j = i+1; j < pts.length; j++){
+      const b = pts[j];
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if (d < 120){
+        cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y);
+        cx.strokeStyle = `rgba(232,196,118,${.18*(1-d/120)})`;
+        cx.lineWidth = .6; cx.stroke();
+      }
+    }
+  }
+  if (!reduced) requestAnimationFrame(drawField);
+}
+if (!reduced) drawField();
+
+/* ---- cursor glow ---- */
+const glow = document.getElementById('glow');
+addEventListener('pointermove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  glow.style.left = e.clientX + 'px';
+  glow.style.top  = e.clientY + 'px';
+});
+
+/* ---- scroll progress ---- */
+const prog = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+}, {passive:true});
+
+/* ---- draggable + auto-rotating cube ---- */
+const cube = document.getElementById('cube'), stage = document.getElementById('stage');
+let rx = -18, ry = 32, dragging = false, lx = 0, ly = 0, auto = true;
+function renderCube(){ cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; }
+renderCube();
+function spin(){
+  if (auto && !dragging) ry += .28;
+  renderCube();
+  if (!reduced) requestAnimationFrame(spin);
+}
+if (!reduced) spin();
+stage.addEventListener('pointerdown', e => {
+  dragging = true; lx = e.clientX; ly = e.clientY;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  ry += (e.clientX - lx) * .45;
+  rx -= (e.clientY - ly) * .45;
+  rx = Math.max(-80, Math.min(80, rx));
+  lx = e.clientX; ly = e.clientY;
+  if (reduced) renderCube();
+});
+['pointerup','pointercancel'].forEach(ev => stage.addEventListener(ev, () => {
+  dragging = false;
+  auto = false; setTimeout(() => auto = true, 2600); // resume auto-spin after pause
+}));
+
+/* ---- reveal on scroll ---- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---- animated counters ---- */
+const co = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target, target = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0);
+  const t0 = performance.now(), dur = 1400;
+  (function tick(t){
+    const p = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = (target * ease).toFixed(dec);
+    if (p < 1) requestAnimationFrame(tick); else el.textContent = target.toFixed(dec);
+  })(t0);
+  co.unobserve(el);
+}), {threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el => co.observe(el));
+
+/* ---- 3D tilt + spotlight on cards ---- */
+document.querySelectorAll('.tilt').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--mx', (px*100) + '%');
+    card.style.setProperty('--my', (py*100) + '%');
+    if (!reduced) card.style.transform =
+      `perspective(900px) rotateY(${(px-.5)*7}deg) rotateX(${(.5-py)*7}deg) translateY(-2px)`;
+  });
+  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+});
+
+/* ---- magnetic buttons ---- */
+document.querySelectorAll('.magnetic').forEach(btn => {
+  btn.addEventListener('pointermove', e => {
+    if (reduced) return;
+    const r = btn.getBoundingClientRect();
+    btn.style.transform = `translate(${(e.clientX-r.left-r.width/2)*.18}px, ${(e.clientY-r.top-r.height/2)*.3}px)`;
+  });
+  btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+});
+
+/* ---- duplicate ticker for seamless loop ---- */
+const track = document.getElementById('tickertrack');
+track.innerHTML += track.innerHTML;
+
+/* ---- award lightbox: click any award for the full story ---- */
+const lb = document.getElementById('lightbox'),
+      lbDetail = document.getElementById('lbdetail'),
+      lbTitle = document.getElementById('lbtitle');
+function openLightbox(detail, title){
+  lbTitle.textContent = title;
+  lbDetail.innerHTML = detail;
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox(){
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.querySelectorAll('.award').forEach(a => {
+  a.setAttribute('tabindex','0');
+  a.setAttribute('role','button');
+  const go = () => openLightbox(a.dataset.detail, a.dataset.title);
+  a.addEventListener('click', go);
+  a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+document.getElementById('lbclose').addEventListener('click', closeLightbox);
+lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ---- nav: active section + mobile close ---- */
+const links = [...document.querySelectorAll('.nav-links a')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting)
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+}), {rootMargin:'-35% 0px -60% 0px'});
+links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); s && spy.observe(s); });
+links.forEach(l => l.addEventListener('click', () => document.getElementById('navlinks').classList.remove('open')));
+</script>
+</body>
+</html>
